@@ -1,25 +1,52 @@
-# Главный файл приложения
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from database import engine, get_async_session, init_db
 from routers import stats, tasks
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("Запуск приложения...")
+    try:
+        await init_db()
+        print("Приложение готово к работе!")
+        yield
+    finally:
+        print("Остановка приложения...")
+        await engine.dispose()
+
 
 app = FastAPI(
     title="ToDo лист API",
     description="API для управления задачами с использованием матрицы Эйзенхауэра",
-    version="1.0.0",
-    contact={"name": "Тарнов Глеб"}
+    version="2.0.0",
+    contact={"name": "Тарнов Глеб"},
+    lifespan=lifespan
 )
 
-app.include_router(tasks.router, prefix="/api/v1")
-app.include_router(stats.router, prefix="/api/v1")
+app.include_router(tasks.router, prefix="/api/v2")
+app.include_router(stats.router, prefix="/api/v2")
 
 
 @app.get("/")
-async def root() -> dict:
+async def read_root() -> dict:
     return {
-        "message": "Привет, студент!",
-        "api_title": app.title,
-        "api_description": app.description,
-        "api_version": app.version,
-        "api_author": app.contact["name"]
+        "message": "Task Manager API - Управление задачами по матрице Эйзенхауэра",
+        "version": app.version,
+        "database": "PostgreSQL",
+        "docs": "/docs",
+        "redoc": "/redoc"
     }
+
+
+@app.get("/health")
+async def health_check(db: AsyncSession = Depends(get_async_session)) -> dict:
+    try:
+        await db.execute(text("SELECT 1"))
+    except Exception:
+        return {"status": "unhealthy", "database": "disconnected"}
+    return {"status": "healthy", "database": "connected"}
