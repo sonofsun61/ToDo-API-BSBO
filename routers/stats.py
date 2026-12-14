@@ -1,11 +1,11 @@
 from fastapi import APIRouter
 
-from .tasks import tasks_db
+from database import tasks_db
 
-router = APIRouter(prefix="/tasks", tags=["tasks"])
+router = APIRouter(prefix="/stats", tags=["stats"])
 
 
-@router.get("/stats")
+@router.get("/")
 async def get_tasks_stats() -> dict:
     by_quadrant = {"Q1": 0, "Q2": 0, "Q3": 0, "Q4": 0}
     by_status = {"completed": 0, "pending": 0}
