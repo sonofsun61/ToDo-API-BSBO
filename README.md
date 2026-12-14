@@ -17,7 +17,7 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-[Открыть API](http://127.0.0.1:8000/) · [Swagger UI](http://127.0.0.1:8000/docs)
+[Открыть API](http://127.0.0.1:8000/) · [Swagger UI](http://127.0.0.1:8000/docs) · [ReDoc](http://127.0.0.1:8000/redoc)
 
 ## GET-запросы
 
@@ -30,5 +30,10 @@ uvicorn main:app --reload
 | `/tasks/status/{status}` | Выполненные (completed) или невыполненные (pending) |
 | `/tasks/search?q=проект` | Поиск в названии и описании, минимум 2 символа |
 | `/tasks/{task_id}` | Задача по числовому ID |
+
+## POST /tasks
+
+Учебный маршрут возвращает переданный JSON-объект без проверки его полей.
+Список задач при этом не меняется.
 
 **Автор** — Тарнов Глеб
